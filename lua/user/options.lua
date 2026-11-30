@@ -1,0 +1,3 @@
+-- Your own options. This file runs after Nimble Vim's options, so anything set here wins.
+-- Example:
+--   vim.opt.relativenumber = false
