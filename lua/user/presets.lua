@@ -1,0 +1,11 @@
+-- Your own presets, shown in the panel's Presets tab after the built-in ones (,m then 4).
+-- A preset names only what it changes from the module defaults; every other module goes back to
+-- its default when you apply it. A preset with the name of a built-in one replaces it.
+-- Example:
+--   {
+--     name = "Laravel + AI",
+--     desc = "PHP and the web, with Claude Code",
+--     on = { "ai.claudecode", "git.fugitive" },
+--     off = { "lang.python", "lang.dart", "lang.rust" },
+--   },
+return {}
