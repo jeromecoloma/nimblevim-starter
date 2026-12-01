@@ -43,4 +43,7 @@ require("lazy").setup({
     { import = "user.plugins" },
   },
   install = { colorscheme = { "habamax" } },
+  -- Looks for plugin updates in the background, at most once an hour, without a message: the start
+  -- screen shows how many are waiting.
+  checker = { enabled = true, notify = false },
 })

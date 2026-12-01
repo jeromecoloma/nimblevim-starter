@@ -6,7 +6,7 @@ This folder is the config for Nimble Vim. It starts lazy.nvim, loads the Nimble 
 
 | File | What it does | Who writes it |
 | --- | --- | --- |
-| `init.lua` | Clones lazy.nvim on the first start, on the commit `lazy-lock.json` pins, then loads Nimble Vim from the folder in `NIMBLEVIM_DEV` (`bin/nv` sets it) and your plugins from `lua/user/plugins/`. Sets Space as the leader. | you, rarely |
+| `init.lua` | Clones lazy.nvim on the first start, on the commit `lazy-lock.json` pins, then loads Nimble Vim from the folder in `NIMBLEVIM_DEV` (`bin/nv` sets it) and your plugins from `lua/user/plugins/`. Sets Space as the leader. Lets lazy.nvim look for plugin updates once an hour, quietly, for the start screen's count. | you, rarely |
 | `nimble.json` | Which modules are on or off and your settings, only where they differ from the defaults. `{}` means all defaults. | Nimble Vim, when you change something in the panel (`,m`) or with `:NimbleOn` and `:NimbleOff`; you may edit it while Nimble Vim is closed |
 | `lazy-lock.json` | The version of every plugin. A first start installs these versions; `:Lazy restore` goes back to them. | lazy.nvim, when you run `:Lazy update` |
 | `lua/user/options.lua` | Your options and autocmds. Runs after Nimble Vim's options, so yours win. Also the place for highlight changes. | you |
