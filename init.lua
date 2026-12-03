@@ -28,18 +28,34 @@ if not vim.uv.fs_stat(lazypath) then
 end
 vim.opt.rtp:prepend(lazypath)
 
--- Nimble Vim has no published repo yet, so it loads from a local checkout.
-local dev = vim.env.NIMBLEVIM_DEV
-if not dev or dev == "" then
-  error("Nimble Vim is not published yet. Start it with bin/nv from a nimblevim checkout, or set NIMBLEVIM_DEV to that checkout.")
-end
-
 vim.g.mapleader = " "
 vim.g.maplocalleader = " "
 
+-- lazy.nvim installs Nimble Vim from GitHub, on the commit lazy-lock.json pins. With NIMBLEVIM_DEV set
+-- (bin/nv in a nimblevim checkout sets it), it loads from that checkout instead.
+local nimblevim = { "jeromecoloma/nimblevim", lazy = false, priority = 10000, opts = {}, import = "nimblevim.plugins" }
+local dev = vim.env.NIMBLEVIM_DEV
+if dev and dev ~= "" then
+  nimblevim.dir = dev
+  -- lazy.nvim leaves a plugin loaded from a folder out of lazy-lock.json. Keep Nimble Vim's pin when
+  -- it writes the file, as it keeps a disabled plugin's, so the pin survives a :Lazy update here.
+  local lock = require("lazy.manage.lock")
+  local write = lock.update
+  lock.update = function()
+    local disabled = require("lazy.core.config").spec.disabled
+    local was = disabled.nimblevim
+    disabled.nimblevim = was or nimblevim
+    local ok, err = pcall(write)
+    disabled.nimblevim = was
+    if not ok then
+      error(err, 0)
+    end
+  end
+end
+
 require("lazy").setup({
   spec = {
-    { dir = dev, name = "nimblevim", lazy = false, priority = 10000, opts = {}, import = "nimblevim.plugins" },
+    nimblevim,
     { import = "user.plugins" },
   },
   install = { colorscheme = { "habamax" } },
