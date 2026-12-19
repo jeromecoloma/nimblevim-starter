@@ -37,19 +37,33 @@ local nimblevim = { "jeromecoloma/nimblevim", lazy = false, priority = 10000, op
 local dev = vim.env.NIMBLEVIM_DEV
 if dev and dev ~= "" then
   nimblevim.dir = dev
-  -- lazy.nvim leaves a plugin loaded from a folder out of lazy-lock.json. Keep Nimble Vim's pin when
-  -- it writes the file, as it keeps a disabled plugin's, so the pin survives a :Lazy update here.
-  local lock = require("lazy.manage.lock")
-  local write = lock.update
-  lock.update = function()
-    local disabled = require("lazy.core.config").spec.disabled
-    local was = disabled.nimblevim
-    disabled.nimblevim = was or nimblevim
-    local ok, err = pcall(write)
-    disabled.nimblevim = was
-    if not ok then
-      error(err, 0)
+end
+
+-- lazy.nvim rewrites lazy-lock.json after every install, update and clean from the plugins it has
+-- installed, and drops every other pin but a disabled plugin's. Keep them: the plugins of modules
+-- that are off, one this machine has no use for (flutter-tools.nvim without Flutter), those a first
+-- start installs after Nimble Vim, and Nimble Vim's when it loads from a folder. So a plain start
+-- leaves the file as the starter's, and a module switched on installs its pinned versions.
+local lock = require("lazy.manage.lock")
+local write = lock.update
+lock.update = function()
+  lock.load()
+  local config = require("lazy.core.config")
+  local disabled = config.spec.disabled
+  local kept = {}
+  for name in pairs(lock.lock) do
+    local plugin = config.plugins[name]
+    if not disabled[name] and not (plugin and plugin._.installed and not plugin._.is_local) then
+      kept[#kept + 1] = name
+      disabled[name] = plugin or true
     end
+  end
+  local ok, err = pcall(write)
+  for _, name in ipairs(kept) do
+    disabled[name] = nil
+  end
+  if not ok then
+    error(err, 0)
   end
 end
 
